@@ -1,9 +1,8 @@
 import re, json
-import os.path
 from random import randint
 from time import sleep
 from sys import argv, exit
-from os import makedirs, getcwd
+from os import makedirs, getcwd, path, remove, rename
 from bs4 import BeautifulSoup
 from requests import get
 from urllib import parse
@@ -19,6 +18,7 @@ def sleeprand():
     sleep(randint(1, 1000)*0.001)
 
 def g(*args, **kwargs):
+    print(f"------ GET {args[0]}--------")
     if 'headers' in kwargs:
         kwargs['headers'] = {**kwargs['headers'], **{'user-agent': user_agent}}
     else:
@@ -37,14 +37,19 @@ else:
 
 print(f"obtain {sitemap_filename} from {domain}")
 print(f"Try to locate {domain_root+'/'+sitemap_filename}")
-if os.path.exists(domain_root+'/'+sitemap_filename):
-    sitemap = open(domain_root+'/'+sitemap_filename, 'r').read()
+if path.exists(domain_root+'/'+sitemap_filename):
+    sitemap = open(domain_root+'/'+sitemap_filename, 'r', encoding="utf-8").read()
     print(f'read from {sitemap_filename}')
 else:
     result = g(f"{domain}/{sitemap_filename}", headers={'accept': 'application/xml'})
     sitemap = result.content
-    with open(domain_root+'/'+sitemap_filename, 'w') as f:
-        f.write(sitemap.decode('utf-8'))
+    with open(domain_root+'/'+sitemap_filename, 'w', encoding="utf-8") as f:
+        try:
+            f.write(sitemap.decode('utf-8'))
+        except Exception as e:
+            print(f"Error writing file: {e}")
+            remove(f)
+            exit()
     sleeprand()
 soup = BeautifulSoup(sitemap, features="xml")
 
@@ -60,11 +65,11 @@ for u in urls:
 
     product_dir = domain_root + url_split[2]
     print(f"check {product_dir}")
-    if not os.path.exists(product_dir):
+    if not path.exists(product_dir):
         makedirs(product_dir, exist_ok=True)
 
     product_html = product_dir + 'page.html'
-    if os.path.exists(product_html):
+    if path.exists(product_html):
         print(f"read from file {url_split[2]}")
         product_page = open(product_html, "r", encoding='utf-8')
     else:
@@ -80,9 +85,9 @@ for u in urls:
         product_page = product_page.content
     product_soup = BeautifulSoup(product_page, features="xml")
 
-    images_filename = product_dir+'/images.json'
+    images_filename = product_dir+'images.json'
     images_file = open(images_filename, "w")
-    if(os.path.exists(images_filename)):
+    if(path.exists(images_filename)):
         print(f"skip image file exists {images_filename}")
         continue
 
