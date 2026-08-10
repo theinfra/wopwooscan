@@ -1,4 +1,4 @@
-import re, json
+import re, json, logging, logging.config
 from random import randint
 from time import sleep
 from sys import argv, exit
@@ -6,6 +6,11 @@ from os import makedirs, getcwd, path, remove, rename
 from bs4 import BeautifulSoup
 from requests import get
 from urllib import parse
+
+import wws.logging as wl
+
+from wws.logging.Configuration import dict_config
+logging.config.dictConfig(dict_config)
 
 #user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_9_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.47 Safari/537.36"
 user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:152.0) Gecko/20100101 Firefox/152.0"
