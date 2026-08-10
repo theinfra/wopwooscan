@@ -15,20 +15,12 @@ logging.config.dictConfig(dict_config)
 #user_agent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_9_3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/35.0.1916.47 Safari/537.36"
 user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:152.0) Gecko/20100101 Firefox/152.0"
 
-if len(argv) < 2:
-    print("Missing argument DOMAIN. Usage 'python main.py https://example.com'")
-    exit()
-
 def sleeprand():
     sleep(randint(1, 1000)*0.001)
 
-def g(*args, **kwargs):
-    print(f"------ GET {args[0]}--------")
-    if 'headers' in kwargs:
-        kwargs['headers'] = {**kwargs['headers'], **{'user-agent': user_agent}}
-    else:
-        kwargs['headers'] = {'user-agent': user_agent}
-    return get(args[0], kwargs)
+if len(argv) < 2:
+    wl.error("Missing argument DOMAIN. Usage 'python main.py https://example.com'")
+    exit()
 
 def link_is_preload(tag):
     return tag.name == 'link' and tag.has_attr('rel') and tag.attrs['rel'] == 'preload' and tag.has_attr('as') and tag.attrs['as'] == 'image'
