@@ -8,6 +8,7 @@ from requests import get
 from urllib import parse
 
 import wws.logging as wl
+from wws.scan import wws_getter as g
 
 from wws.logging.Configuration import dict_config
 logging.config.dictConfig(dict_config)
